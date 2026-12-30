@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; frame-src https://www.youtube-nocookie.com; img-src https://i.ytimg.com; base-uri 'none'; form-action 'none'">
+<title>Vesta MMC Backlight Patcher</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" width="38" height="32" viewBox="0 0 38 32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M2 23h34M8 28h22M19 3v4M5 10l3 3m25-3-3 3M2 18l3 .5m31-.5-3 .5"/>
+      <path d="M9 22a10 10 0 0 1 20 0" fill="currentColor" stroke="none"/>
+    </svg>
+    VMBP <span>TR8005-4120</span>
+  </div>
+  <a id="offline" href="./index.html" download="Vesta-MMC-Backlight-Patcher.html" hidden>↓ Скачать для работы офлайн</a>
+  <small id="local">Автономная версия</small>
+</header>
+<main>
+<h1>Vesta MMC Backlight Patcher</h1>
+<p class="intro">Настройте яркость экрана штатной ММС Lada Vesta. Файлы обрабатываются только в браузере.</p>
+<noscript>Включите JavaScript в браузере для работы сборщика.</noscript>
+<details id="overview">
+  <summary>Видеообзор</summary>
+  <div class="movie">
+    <div class="line">
+      <span>Уменьшение яркости экрана штатной ММС Lada Vesta</span>
+      <a id="watch" href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer">Открыть на YouTube ↗</a>
+    </div>
+    <div id="player"></div>
+    <a id="cover" target="_blank" rel="noopener noreferrer" hidden>
+      <span>Смотреть на YouTube ↗</span>
+    </a>
+  </div>
+</details>
+<div class="layout">
+  <section class="profiles" aria-labelledby="profile-title">
+    <h2 id="profile-title"><i>01</i>Профили прошивки</h2>
+    <div id="templates" class="choices" role="group" aria-labelledby="profile-title"></div>
+    <div class="config" id="config">
+      <h2><i>02</i>Шкала яркости</h2>
+      <div class="metrics">
+        <span class="key"><span id="scaleName"></span><strong id="value"></strong></span>
+        <span class="key factory">Заводская<strong id="stock"></strong></span>
+        <span id="step"></span>
+      </div>
+      <div id="graph" role="group" aria-label="Ступени яркости"></div>
+      <p class="caption" id="caption"></p>
+      <div id="summary" class="summary"></div>
+    </div>
+    <div id="editor" hidden>
+      <div class="line"><h3>Настройка ступеней</h3><button class="minor" id="reset" title="Вернуть значения профиля «Стабильная»">Сбросить шкалу</button></div>
+      <p id="rules">Двигайте ползунки или введите проценты. Доступны 0,75% и целые значения от 1 до 100%.</p>
+      <div id="levels" role="group" aria-label="Яркость каждой ступени в процентах"></div>
+      <label class="option"><input type="checkbox" id="restore"><span>При включении заменять ступень 0 на 23%, как в Below One Test</span></label>
+      <p id="problem" role="alert"></p>
+      <label class="option caution" id="order" hidden><input type="checkbox" id="free"><span>Разрешить нестандартный порядок. Следующая ступень может быть темнее предыдущей или совпадать с ней.</span></label>
+    </div>
+    <div id="additional" class="choices" role="group" aria-label="Собственная настройка и стоковые значения"></div>
+  </section>
+  <section class="files">
+    <div class="line"><h2><i>03</i>Файлы 4120</h2><button class="minor" id="clear" hidden>Очистить</button></div>
+    <p>Добавьте заводскую прошивку или её компоненты. Можно по частям из разных источников.</p>
+    <div id="zone">
+      <svg width="30" height="30" aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20v5a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-5M16 21V4m-7 7 7-7 7 7"/></svg>
+      <strong>Перетащите файлы сюда</strong><small>ZIP, 7z, RAR, папки и отдельные файлы</small>
+      <div class="browse"><button id="drop">Выбрать файлы</button><button id="folder">Папка</button></div>
+      <input id="file" type="file" multiple hidden>
+      <input id="dir" type="file" webkitdirectory multiple hidden>
+    </div>
+    <div class="line stats"><b>Проверка SHA-256</b><span id="count"></span></div>
+    <div id="components"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <label class="option caution" id="risk" hidden><input id="agree" type="checkbox"><span>Понимаю, что при 0,75% экран может погаснуть. <span id="warning"></span></span></label>
+    <label class="option disclaimer"><input id="consent" type="checkbox" required autocomplete="off"><span>Я понимаю, что устанавливаю прошивку на свой страх и риск. Автор не несёт ответственности за возможный ущерб.</span></label>
+    <button id="build" class="primary" disabled>Собрать ZIP</button>
+    <div id="downloads"></div>
+    <p id="status" role="status"></p>
+  </section>
+</div>
+<details class="installation" open>
+  <summary>Установка и возврат к заводской версии</summary>
+  <p class="notice">ВНИМАНИЕ! ПОСЛЕ УСТАНОВКИ ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.</p>
+  <p>Поддерживается только MCU <b>TR8005-4120</b> с SW <b>27.0.0.4120</b> и HW VERSION <b>HW005</b>. Убедитесь в совместимости и сохраните заводской комплект STOCK. Обновлятор перезаписывает приложение Radio целиком. Маркировка версии после обновления останется прежней.</p>
+  <ol>
+    <li>Распакуйте один полученный ZIP в корень пустой карты SDHC объёмом 4–32 ГБ, отформатированной в FAT32. Кроме пяти файлов обновления в изменённый комплект входит <b><code>readme.txt</code></b> с параметрами сборки. Для установки он не обязателен, но при распространении сборки желательно его сохранить.</li>
+    <li>На стоянке убедитесь, что аккумулятор достаточно заряжен. Для бесперебойного питания магнитолы включите зажигание или режим ACC. Вставьте карту после штатной загрузки ММС. Если запись уже идёт, оставьте питание включённым и не вынимайте карту.</li>
+    <li>Нажмите «i» и сверьте версии. Коснитесь четырёх углов окна версий по часовой стрелке, начиная с левого верхнего. Откройте SOFTWARE → SW UPGRADE → UPGRADE.</li>
+    <li>Оставьте только <b>Update Radio</b>. Если другие пункты невозможно снять или есть сомнения, остановитесь до подтверждения.</li>
+    <li>При записи не выключайте зажигание или ACC, не запускайте двигатель, не нажимайте RESET и не вынимайте карту. Дождитесь Update Completed! и штатной загрузки. При ошибке сохраните питание и сфотографируйте экран.</li>
+    <li>Для возврата к заводской версии используйте сохранённый <code>vmbp_stock.zip</code> или соберите его в профиле «Стоковые значения». Повторите установку тем же способом, только если обновлятор исправен, экран читаем и нет незавершённых заданий. Не нажимайте кнопки вслепую.</li>
+  </ol>
+  <h3>Видеоинструкции автора</h3>
+  <ol class="videos">
+    <li><a href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer">Обзор</a></li>
+    <li><a href="https://youtu.be/fl5EC9rTAY4" target="_blank" rel="noopener noreferrer">Проверка совместимости</a></li>
+    <li>Подготовка прошивки <small>— видео появится позже</small></li>
+    <li><a href="https://youtu.be/9LHXhHh1I2A" target="_blank" rel="noopener noreferrer">Установка</a></li>
+  </ol>
+</details>
+<details>
+  <summary>Как выбрать профиль и проверить минимум</summary>
+  <p>У заводской шкалы минимум 18%. Начните с профиля «Стабильная». Для проверки 0,75% на стоянке выберите Below One Test. При запуске MCU и пробуждении дисплея ступень 0 заменяется на 23%. Простой перезапуск оболочки может не вызвать возврат. Below One сохраняет минимум, даже если на нём дисплей погаснет.</p>
+  <p>В «Собственной настройке» 0,75% и 1% нельзя сочетать в одной шкале. Оба значения используют один код MCU. Автоматический режим использует ступени 8 и 2. При изменении этих ступеней меняется и яркость в автоматическом режиме.</p>
+  <p>Изменения шкалы относятся к обоим ручным профилям. Проверяйте «Ночь» на стоянке, начиная с хорошо различимого уровня. «День» оставьте на 10. Уменьшайте яркость по одному шагу. При потере читаемости остановитесь. Проценты отражают задание контроллера, фактическое свечение зависит от дисплея.</p>
+</details>
+<details>
+  <summary>Какие файлы подходят</summary>
+  <p>Для TR8005-4120 нужны все пять компонентов заводского комплекта 27.0.0.4120. Путь, порядок и имена файлов могут отличаться. Подойдёт и перепакованный архив. Патчер проверяет размер и SHA-256 каждого файла. Если вы переименовали файлы, в ZIP они получат штатные имена. При неполном наборе добавьте недостающие файлы. После получения пяти компонентов новая загрузка начинает новый набор.</p>
+  <p>Архивы без пароля и разделения на тома, до 256 МиБ на файл. Поддерживаются ещё два уровня вложенных архивов. При ошибке распакуйте архив на компьютере и выберите папку. Исполняемые файлы запускать не нужно.</p>
+  <div id="hashes"></div>
+</details>
+<details>
+  <summary>Как узнать сборку по файлу RdDnl.upg</summary>
+  <p>Выберите готовый файл из распакованного ZIP или с карты. Патчер сверит его с известными шаблонами и покажет шкалу. Для проверки исходный комплект не нужен. Выбор файла здесь не меняет текущую сборку.</p>
+  <input id="inspect" type="file" accept=".upg" aria-label="Проверить готовый RdDnl.upg">
+  <p id="identity" role="status"></p>
+</details>
+<details class="about">
+  <summary>О проекте и лицензия</summary>
+  /*PROJECT_LICENSE*/
+</details>
+<details><summary>Сторонние библиотеки и лицензии</summary><pre>/*LICENSES*/</pre></details>
+<footer>
+  VMBP &nbsp; / &nbsp; Lada Vesta &nbsp; · &nbsp; Только Radio MCU<br>/*CREDIT*/<br>
+  <button id="coffee" type="button" aria-haspopup="dialog" aria-controls="support"><span aria-hidden="true">☕</span> Теперь, когда магнитола не слепит, можно <span class="invite">угостить автора кофе</span>.</button>
+</footer>
+<dialog id="support" aria-labelledby="thanks" aria-describedby="voluntary" closedby="any">
+  <button id="dismiss" type="button" aria-label="Закрыть" autofocus>×</button>
+  <h2 id="thanks">Спасибо за поддержку!</h2>
+  <p id="voluntary">Поддержка добровольная. Сумму выбираете вы.</p>
+  <div class="qr" role="img" aria-label="QR-код страницы FPS в CloudTips">/*SUPPORT_QR*/</div>
+  <p>Наведите камеру телефона на QR-код или откройте страницу FPS в браузере.</p>
+  <a href="/*SUPPORT_URL*/" target="_blank" rel="noopener noreferrer">Открыть CloudTips <span aria-hidden="true">↗</span></a>
+</dialog>
+</main>
+<script type="text/plain" id="reader">/*WORKER*/</script>
+<script>
+'use strict';
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+// The short reference identifies a file, not its author or installer.
+const kitCode=digest=>'VMBP-'+digest.slice(0,8).toUpperCase();
+const percent=n=>String(n).replace('.',',')+'%';
+function kitNote(id,v,digest){
+  const {standard,low,reset}=describe(id,v,true);
+  const [name,copyright,authors,url,usage]=PROJECT.credit;
+  const lines=[
+    'Комплект создан с помощью '+name,
+    copyright+' · '+authors,usage,'',
+    'Код сборки    '+kitCode(digest),
+    'ММС           Lada Vesta',
+    'Шаблон        '+id,
+    'Шкала         '+(standard?'стандартная для шаблона':'пользовательская'),'',
+    'Яркость подсветки по ступеням, % ШИМ',
+    ...v.map((n,i)=>'  '+String(i).padStart(2)+'    '+percent(n)),'',
+    'Автоматический выбор MCU — '+percent(v[8])+' и '+percent(v[2])+' (ступени 8 и 2).',
+    reset>0?'При запуске MCU и пробуждении дисплея ступень 0 заменяется на '+reset+' (23%) в обоих профилях.'
+      :'Выбранная ступень сохраняется после выключения, включая нулевую.',
+  ];
+  if(unordered(v))lines.push('В этой шкале есть совпадающие или убывающие ступени. Проверьте таблицу перед установкой.');
+  if(low)lines.push('При 0,75% дисплей может погаснуть. Проверяйте минимум на стоянке.',
+    reset>0?'Перезапуск одной программы может не вызвать возврат.'
+      :'Автовозврата нет. Сначала проверьте свою ММС с vmbp_belowone_mmc_test.');
+  lines.push('','Перед установкой',
+    'Поддерживается только штатная ММС Lada Vesta с MCU TR8005-4120, SW 27.0.0.4120 и HW VERSION HW005.',
+    'Сверьте версии ММС и заранее сохраните заводской комплект для возврата.',
+    'ВНИМАНИЕ! ПОСЛЕ УСТАНОВКИ ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
+    '',
+    'Все действия вы выполняете на свой страх и риск. Автор не несёт ответственности за возможный ущерб.',
+    '','Установка',
+    'Распакуйте один полученный ZIP в корень пустой карты SDHC объёмом 4–32 ГБ, отформатированной в FAT32.',
+    'Кроме пяти файлов обновления в изменённый комплект входит readme.txt с параметрами сборки.',
+    'Для установки он не обязателен, но при распространении сборки желательно его сохранить.',
+    'В сервисном меню выберите только Update Radio. Не прерывайте запись.',
+    'Номер MCU останется прежним. Код сборки можно сверить в патчере по RdDnl.upg.',
+    '','SHA-256 файла RdDnl.upg',digest,'',
+    'Настроить свою шкалу и прочитать инструкцию',url,'',
+    'Поддержать проект по желанию — '+PROJECT.support,'');
+  return enc.encode('\uFEFF'+lines.join('\r\n'));
+}
+
+// For an edited scale, restore only the eleven table entries and, in the test
+// mode, its validated return index. Match the entire resulting file against
+// a known template. Both Below One profiles also support the stock PWM math.
+const integerVariants={
+  vmbp_belowone_mmc_test:'f3cedffc87c845fb17abd5a4939980bf738cadeac495e8d66a9d69ed9307cd00',
+  vmbp_belowone:'90c037658a73b8ea6ba53bb90e75e5a8e9d165305fff3ce56df8ce1fa6ecde66'
+};
+async function identifyRadio(bytes){
+  const digest=await hash(bytes);
+  if(digest===STOCK)return {id:'stock',digest};
+  const parsed=parseImage(bytes);
+  const codes=Array.from(parsed.image.slice(TABLE,TABLE+11));
+  const slot=parsed.image[0x1585a];
+  const normalized=parsed.image.slice();
+  normalized.set(PWM,TABLE);
+  const plain=await hash(encodeImage(parsed,normalized));
+  let test=plain;
+  if(slot!==6 && slot>0 && slot<11 && codes[slot]===23){
+    normalized[0x1585a]=6;
+    test=await hash(encodeImage(parsed,normalized));
+  }
+  for(const [id,p] of Object.entries(PROFILES)){
+    const signature=id.endsWith('_test')?test:plain;
+    if(signature!==p.sha && signature!==integerVariants[id])continue;
+    const v=codes.slice();
+    if(signature===p.sha && id!=='vmbp_stable'){
+      if(!codes.includes(1))break;
+      codes.forEach((code,i)=>{if(code===1)v[i]=0.75});
+    }
+    const {reset,standard}=describe(id,v,true);
+    if(reset>0 && reset!==slot)break;
+    return {id,digest,values:v,standard};
+  }
+  return null;
+}
