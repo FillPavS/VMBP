@@ -4,7 +4,15 @@
 
 **[Скачать автономный патчер (.html)][download-html]** · [Скачать патчер в ZIP][download-zip] · [Все выпуски](https://github.com/FillPavS/VMBP/releases)
 
-[Видеообзор](https://youtu.be/ka8A0dtQzI8) · [Проверка совместимости](https://youtu.be/fl5EC9rTAY4) · [Установка на ММС](https://youtu.be/9LHXhHh1I2A) · [Пошаговая инструкция](GUIDE.md)
+[Пошаговая инструкция](GUIDE.md)
+
+## Видеоинструкции
+
+1. [Обзор регулировки яркости](https://youtu.be/ka8A0dtQzI8)
+2. [Проверка совместимости ММС](https://youtu.be/fl5EC9rTAY4)
+3. [Подготовка прошивки — полная версия](https://youtu.be/JWY7THtbGtQ)
+4. [Подготовка прошивки — короткая версия](https://youtu.be/oKSFPLKmAEU)
+5. [Установка прошивки в магнитолу](https://youtu.be/9LHXhHh1I2A)
 
 ## Совместимость
 

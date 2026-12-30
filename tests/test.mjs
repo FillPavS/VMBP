@@ -19,7 +19,7 @@ assert.deepEqual(topics.slice(0,5),[
   ['Какие файлы подходят',false],
   ['Как узнать сборку по файлу RdDnl.upg',false]
 ]);
-assert.deepEqual(Array.from(html.matchAll(/href="https:\/\/youtu\.be\/([\w-]+)/g),m=>m[1]),['ka8A0dtQzI8','ka8A0dtQzI8','fl5EC9rTAY4','9LHXhHh1I2A']);
+assert(html.includes('id="watch" href="https://youtu.be/ka8A0dtQzI8"'));
 assert(html.indexOf('<details id="overview">') < html.indexOf('<div class="layout">'));
 assert.doesNotMatch(html,/<iframe\b/i);
 assert.match(html,/frame-src https:\/\/www\.youtube-nocookie\.com;/);
@@ -32,6 +32,10 @@ const plain=about.replace(/<summary>.*?<\/summary>/,'').replaceAll('<br>','\n')
 assert.equal(plain,license.replaceAll('\n\n','\n'));
 
 const readme=read(file('../README.md'),'utf8');
+const videoList=html.match(/<ol class="videos">([\s\S]*?)<\/ol>/)[1];
+const videos=Array.from(videoList.matchAll(/<a href="https:\/\/youtu\.be\/([\w-]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
+assert.deepEqual(videos.map(([id])=>id),['ka8A0dtQzI8','fl5EC9rTAY4','JWY7THtbGtQ','oKSFPLKmAEU','9LHXhHh1I2A']);
+assert.deepEqual(Array.from(readme.matchAll(/^\d+\. \[([^\]]+)\]\(https:\/\/youtu\.be\/([\w-]+)\)/gm),m=>[m[2],m[1]]),videos);
 const support=readme.match(/^\[support\]: (\S+)$/m)[1];
 const project=license.split('\n')[3];
 assert.equal(project,'https://github.com/FillPavS/VMBP');
