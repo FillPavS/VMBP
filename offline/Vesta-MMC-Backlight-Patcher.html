@@ -145,7 +145,9 @@ summary{font-weight:600}
 .installation li{margin-top:9px;padding-left:4px}
 .installation h3{font-size:17px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .installation .videos{margin:4px 0 6px}
-.videos a{text-underline-offset:3px}
+.videos .line{flex-wrap:wrap;gap:4px 16px}
+.video-links{display:inline-flex;flex-wrap:wrap;gap:4px 16px}
+.video-links a{white-space:nowrap;text-underline-offset:3px}
 .about h3{margin:22px 0 0;font-size:17px}
 .about p{max-width:80ch}
 .about p:first-of-type,footer{line-height:1.75}
@@ -221,7 +223,10 @@ footer{text-align:center;padding:20px 0 34px;font-size:14px}
   <div class="movie">
     <div class="line">
       <span>Уменьшение яркости экрана штатной ММС Lada Vesta</span>
-      <a id="watch" href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer">Открыть на YouTube ↗</a>
+      <span class="video-links">
+        <a id="watch" href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer" aria-label="Обзор регулировки яркости на YouTube">YouTube ↗</a>
+        <a href="https://rutube.ru/video/e81649df9e1ae6892ebf8835afb719e7/" target="_blank" rel="noopener noreferrer" aria-label="Обзор регулировки яркости на RUTUBE">RUTUBE ↗</a>
+      </span>
     </div>
     <div id="player"></div>
     <a id="cover" target="_blank" rel="noopener noreferrer" hidden>
@@ -288,11 +293,51 @@ footer{text-align:center;padding:20px 0 34px;font-size:14px}
   </ol>
   <h3>Видеоинструкции автора</h3>
   <ol class="videos">
-    <li><a href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer">Обзор регулировки яркости</a></li>
-    <li><a href="https://youtu.be/fl5EC9rTAY4" target="_blank" rel="noopener noreferrer">Проверка совместимости ММС</a></li>
-    <li><a href="https://youtu.be/JWY7THtbGtQ" target="_blank" rel="noopener noreferrer">Подготовка прошивки — полная версия</a></li>
-    <li><a href="https://youtu.be/oKSFPLKmAEU" target="_blank" rel="noopener noreferrer">Подготовка прошивки — короткая версия</a></li>
-    <li><a href="https://youtu.be/9LHXhHh1I2A" target="_blank" rel="noopener noreferrer">Установка прошивки в магнитолу</a></li>
+    <li>
+      <div class="line">
+        <span>Обзор регулировки яркости</span>
+        <span class="video-links">
+          <a href="https://youtu.be/ka8A0dtQzI8" target="_blank" rel="noopener noreferrer" aria-label="Обзор регулировки яркости на YouTube">YouTube ↗</a>
+          <a href="https://rutube.ru/video/e81649df9e1ae6892ebf8835afb719e7/" target="_blank" rel="noopener noreferrer" aria-label="Обзор регулировки яркости на RUTUBE">RUTUBE ↗</a>
+        </span>
+      </div>
+    </li>
+    <li>
+      <div class="line">
+        <span>Проверка совместимости ММС</span>
+        <span class="video-links">
+          <a href="https://youtu.be/fl5EC9rTAY4" target="_blank" rel="noopener noreferrer" aria-label="Проверка совместимости ММС на YouTube">YouTube ↗</a>
+          <a href="https://rutube.ru/video/2514cb9efd18a7dcb4271af3d1530c08/" target="_blank" rel="noopener noreferrer" aria-label="Проверка совместимости ММС на RUTUBE">RUTUBE ↗</a>
+        </span>
+      </div>
+    </li>
+    <li>
+      <div class="line">
+        <span>Подготовка прошивки — полная версия</span>
+        <span class="video-links">
+          <a href="https://youtu.be/JWY7THtbGtQ" target="_blank" rel="noopener noreferrer" aria-label="Подготовка прошивки — полная версия на YouTube">YouTube ↗</a>
+          <a href="https://rutube.ru/video/0ef5cc15fb93ef1a4896fe3fc51c62bf/" target="_blank" rel="noopener noreferrer" aria-label="Подготовка прошивки — полная версия на RUTUBE">RUTUBE ↗</a>
+        </span>
+      </div>
+    </li>
+    <li>
+      <div class="line">
+        <span>Подготовка прошивки — короткая версия</span>
+        <span class="video-links">
+          <a href="https://youtu.be/oKSFPLKmAEU" target="_blank" rel="noopener noreferrer" aria-label="Подготовка прошивки — короткая версия на YouTube">YouTube ↗</a>
+          <a href="https://rutube.ru/video/128b0592c2ee7e5493827823ed57d3c9/" target="_blank" rel="noopener noreferrer" aria-label="Подготовка прошивки — короткая версия на RUTUBE">RUTUBE ↗</a>
+        </span>
+      </div>
+    </li>
+    <li>
+      <div class="line">
+        <span>Установка прошивки в магнитолу</span>
+        <span class="video-links">
+          <a href="https://youtu.be/9LHXhHh1I2A" target="_blank" rel="noopener noreferrer" aria-label="Установка прошивки в магнитолу на YouTube">YouTube ↗</a>
+          <a href="https://rutube.ru/video/2920e7d0ce41a01cde6dfaa09851bc61/" target="_blank" rel="noopener noreferrer" aria-label="Установка прошивки в магнитолу на RUTUBE">RUTUBE ↗</a>
+        </span>
+      </div>
+    </li>
   </ol>
 </details>
 <details>

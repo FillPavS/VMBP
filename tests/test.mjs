@@ -33,9 +33,28 @@ assert.equal(plain,license.replaceAll('\n\n','\n'));
 
 const readme=read(file('../README.md'),'utf8');
 const videoList=html.match(/<ol class="videos">([\s\S]*?)<\/ol>/)[1];
-const videos=Array.from(videoList.matchAll(/<a href="https:\/\/youtu\.be\/([\w-]+)"[^>]*>([^<]+)<\/a>/g),m=>[m[1],m[2]]);
-assert.deepEqual(videos.map(([id])=>id),['ka8A0dtQzI8','fl5EC9rTAY4','JWY7THtbGtQ','oKSFPLKmAEU','9LHXhHh1I2A']);
-assert.deepEqual(Array.from(readme.matchAll(/^\d+\. \[([^\]]+)\]\(https:\/\/youtu\.be\/([\w-]+)\)/gm),m=>[m[2],m[1]]),videos);
+const guide=read(file('../GUIDE.md'),'utf8');
+const videos=[
+  ['Обзор регулировки яркости','ka8A0dtQzI8','e81649df9e1ae6892ebf8835afb719e7'],
+  ['Проверка совместимости ММС','fl5EC9rTAY4','2514cb9efd18a7dcb4271af3d1530c08'],
+  ['Подготовка прошивки — полная версия','JWY7THtbGtQ','0ef5cc15fb93ef1a4896fe3fc51c62bf'],
+  ['Подготовка прошивки — короткая версия','oKSFPLKmAEU','128b0592c2ee7e5493827823ed57d3c9'],
+  ['Установка прошивки в магнитолу','9LHXhHh1I2A','2920e7d0ce41a01cde6dfaa09851bc61']
+];
+const rows=Array.from(videoList.matchAll(/<li>([\s\S]*?)<\/li>/g),m=>m[1]);
+assert.equal(rows.length,videos.length);
+const overview=html.match(/<details id="overview">([\s\S]*?)<\/details>/)[1];
+for(const [i,[title,yt,ru]] of videos.entries()){
+  const youtube='https://youtu.be/'+yt, rutube='https://rutube.ru/video/'+ru+'/';
+  assert(rows[i].includes('<span>'+title+'</span>'));
+  for(const url of [youtube,rutube]){
+    const link='href="'+url+'" target="_blank" rel="noopener noreferrer"';
+    assert(rows[i].includes(link),title+' — '+url);
+    if(i===0)assert(overview.includes(link));
+  }
+  assert(readme.includes('| '+(i+1)+' | '+title+' | [YouTube]('+youtube+') · [RUTUBE]('+rutube+') |'));
+  assert(guide.split('\n').some(line=>line.includes(youtube) && line.includes(rutube)),title);
+}
 const support=readme.match(/^\[support\]: (\S+)$/m)[1];
 const project=license.split('\n')[3];
 assert.equal(project,'https://github.com/FillPavS/VMBP');
