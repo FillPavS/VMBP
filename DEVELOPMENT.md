@@ -12,7 +12,7 @@ node tests/test.mjs
 
 [build.mjs](build.mjs) объединяет исходники и встроенный распаковщик. По умолчанию сборка и проверка HTML затрагивают только автономный файл в `offline`. Для переноса готового шаблона в `docs` запустите `node build.mjs --sync-pages`. Команда `node build.mjs --sync-pages --check` проверяет совпадение обеих версий с исходниками без записи на диск.
 
-Включение Pages — отдельная операция с выбором источника **main → /docs**. Перед публикацией проверьте [видимость сайта](https://docs.github.com/en/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site). При открытии HTML с диска работает локальный режим, при открытии через HTTPS появляется ссылка для сохранения автономной копии.
+GitHub Pages публикует [онлайн-патчер](https://fillpavs.github.io/VMBP/) из **main → /docs**. После изменения `docs/index.html` дождитесь завершения публикации и проверьте сайт. При открытии HTML с диска работает локальный режим, при открытии через HTTPS появляется ссылка для сохранения автономной копии.
 
 Проверка файлов и сборка ZIP выполняются локально. Политика `connect-src 'none'` сохранена. Данные не записываются в хранилища браузера. Каждый набор открывается в новом Worker из локального Blob. Разрешение WebAssembly нужно только для встроенного распаковщика. Используется актуальный настольный браузер с Web Crypto, Web Workers и DecompressionStream.
 
@@ -38,7 +38,7 @@ python prepare_release.py
 
 В [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) прикрепите оба файла к выпуску и отметьте выпуск как **Latest**. Номер версии укажите в теге. Сохраняйте имена вложений при обновлениях, поскольку [прямые ссылки](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) из README используют `releases/latest/download/`. В приватном репозитории скачивание доступно после входа в аккаунт GitHub с доступом к проекту. Автоматический архив **Source code (zip)** содержит исходники всего проекта.
 
-При переносе проекта проверьте адрес репозитория в LICENSE и README, включая `[download-html]` и `[download-zip]`. После публикации в открытом репозитории проверьте обе ссылки из README в браузере без входа в GitHub и откройте скачанный HTML с диска.
+При переносе проекта проверьте адреса репозитория и сайта в LICENSE, README, GUIDE и DEVELOPMENT. Без входа в GitHub откройте онлайн-патчер и проверьте обе ссылки на скачивание из README. Откройте скачанный HTML с диска.
 
 ## Ссылка на поддержку
 

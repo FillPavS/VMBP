@@ -10,7 +10,9 @@
 
 Подготовка прошивки на видео — [полная версия](https://youtu.be/JWY7THtbGtQ) или [короткая версия](https://youtu.be/oKSFPLKmAEU).
 
-Скачайте [автономный HTML](https://github.com/FillPavS/VMBP/releases/latest/download/Vesta-MMC-Backlight-Patcher.html) или [архив патчера](https://github.com/FillPavS/VMBP/releases/latest/download/Vesta-MMC-Backlight-Patcher.zip). Во втором случае сначала извлеките HTML. Откройте его на компьютере в Chrome или Edge. В свёрнутом блоке «Видеообзор» можно посмотреть [ролик о регулировке подсветки](https://youtu.be/ka8A0dtQzI8).
+Откройте [онлайн-патчер](https://fillpavs.github.io/VMBP/) в Chrome или Edge на компьютере. Файлы прошивки обрабатываются в браузере. В свёрнутом блоке «Видеообзор» можно посмотреть [ролик о регулировке подсветки](https://youtu.be/ka8A0dtQzI8).
+
+Для работы без интернета скачайте [автономный HTML](https://github.com/FillPavS/VMBP/releases/latest/download/Vesta-MMC-Backlight-Patcher.html) или [архив патчера](https://github.com/FillPavS/VMBP/releases/latest/download/Vesta-MMC-Backlight-Patcher.zip). Если скачали ZIP, извлеките из него HTML и откройте этот файл в браузере.
 
 Для обычной установки выберите «Стабильная». Для испытаний ниже 1% начните с Below One Test. На диаграмме можно выбрать ступень и сравнить её с заводской. Для сборки только заводского комплекта выберите «Стоковые значения».
 
