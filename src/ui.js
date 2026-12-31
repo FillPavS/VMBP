@@ -7,6 +7,11 @@ const presetScale=name=>name==='stock'?STOCK_SCALE:defaults(name);
 const values=()=>view!=='custom'?presetScale(view):inputs.map(input=>Number(input.value.trim().replace(',','.')));
 const complete=()=>ENTRIES.every(([name])=>!!parts[name]);
 const online=['http:','https:'].includes(location.protocol);
+$('targetMCU').textContent=TARGET.mcu;
+$('targetSW').textContent=TARGET.sw;
+$('targetHW').textContent=TARGET.hw;
+$('compatibility').textContent=compatibilityWarning;
+$('stockName').textContent=stockName;
 $('offline').hidden=!online;
 $('local').hidden=online;
 $('coffee').onclick=()=>$('support').showModal();
@@ -93,7 +98,7 @@ function update(){
   draw(v);
   try {
     if(view==='stock'){
-      $('summary').textContent='Только vmbp_stock.zip · Пять заводских файлов без изменений';
+      $('summary').textContent='Только '+stockName+' · Пять заводских файлов без изменений';
     }else{
       if(custom)check(inputs.every(el=>/^\d{1,3}([.,]\d{1,3})?$/.test(el.value.trim())),'Заполните все поля числовыми значениями.');
       const {reset}=describe(id,v,custom);
@@ -215,7 +220,7 @@ async function loadFiles(source){
     for(const n of result.bad)if(!parts[n])rejected.add(n);
     if(complete()){
       await verifyParts(parts);
-      $('feedback').textContent='Все пять компонентов прошли проверку.';
+      $('feedback').textContent='Все пять файлов совпадают с заводским комплектом Radio '+TARGET.radio+'.';
     }else{
       $('feedback').textContent=[...result.notes, 'Добавьте недостающие файлы из комплекта 4120.'].join(' ');
     }
@@ -259,7 +264,7 @@ $('build').onclick=async()=>{
     await verifyParts(base);
     if(ticket!==serial)return;
     if(selected==='stock'){
-      download('vmbp_stock.zip',pack(base));
+      download(stockName,pack(base));
       $('status').textContent='Заводской Radio · SHA-256 файла RdDnl.upg · '+STOCK;
       return;
     }
@@ -268,8 +273,8 @@ $('build').onclick=async()=>{
     if(ticket!==serial)return;
     const suffix=describe(selected,v,allowUnordered).standard?'':'_custom_'+digest.slice(0,8);
     const kit=pack({...base,[RADIO]:radio},kitNote(selected,v,digest)),stock=pack(base);
-    download(selected+suffix+'.zip',kit);
-    download('vmbp_stock.zip',stock);
+    download(kitName(selected,suffix),kit);
+    download(stockName,stock);
     $('status').textContent=kitCode(digest)+' · SHA-256 файла RdDnl.upg · '+digest;
   }catch(e){if(ticket===serial)$('status').textContent=e.message}
   finally{if(ticket===serial)$('build').disabled=false}

@@ -1,3 +1,10 @@
+// The supported combination is fixed. It cannot be inferred from uploaded files.
+const TARGET={mcu:'TR8005-4120',sw:'27.0.0.4120',hw:'HW005',radio:'41.20'};
+const targetLabels=['MCU '+TARGET.mcu,'SW '+TARGET.sw,'HW VERSION '+TARGET.hw];
+const compatibilityWarning='Успешная проверка пяти файлов подтверждает их соответствие исходной прошивке. Совместимость с вашей магнитолой автоматически не проверяется. Штатный загрузчик может принять несовместимую прошивку.';
+const kitName=(profile,suffix='')=>profile+'_MCU-'+TARGET.mcu+'_SW-'+TARGET.sw+'_'+TARGET.hw+suffix+'.zip';
+const stockName=kitName('vmbp_stock');
+
 // The short reference identifies a file, not its author or installer.
 const kitCode=digest=>'VMBP-'+digest.slice(0,8).toUpperCase();
 const percent=n=>String(n).replace('.',',')+'%';
@@ -5,10 +12,14 @@ function kitNote(id,v,digest){
   const {standard,low,reset}=describe(id,v,true);
   const [name,copyright,authors,url,usage]=PROJECT.credit;
   const lines=[
+    'Только для штатной ММС Lada Vesta',
+    ...targetLabels,
+    'Основа сборки — Radio '+TARGET.radio+'.',
+    'Сверьте все три значения на магнитоле. При любом несовпадении не устанавливайте прошивку.',
+    compatibilityWarning,'',
     'Комплект создан с помощью '+name,
     copyright+' · '+authors,usage,'',
     'Код сборки    '+kitCode(digest),
-    'ММС           Lada Vesta',
     'Шаблон        '+id,
     'Шкала         '+(standard?'стандартная для шаблона':'пользовательская'),'',
     'Яркость подсветки по ступеням, % ШИМ',
@@ -22,8 +33,8 @@ function kitNote(id,v,digest){
     reset>0?'Перезапуск одной программы может не вызвать возврат.'
       :'Автовозврата нет. Сначала проверьте свою ММС с vmbp_belowone_mmc_test.');
   lines.push('','Перед установкой',
-    'Поддерживается только штатная ММС Lada Vesta с MCU TR8005-4120, SW 27.0.0.4120 и HW VERSION HW005.',
-    'Сверьте версии ММС и заранее сохраните заводской комплект для возврата.',
+    'Заранее сохраните заводской комплект '+stockName+' для возврата к Radio '+TARGET.radio+'.',
+    'Он не содержит резервной копии прошивки вашей магнитолы.',
     'ВНИМАНИЕ! ПОСЛЕ УСТАНОВКИ ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
     '',
     'Все действия вы выполняете на свой страх и риск. Автор не несёт ответственности за возможный ущерб.',

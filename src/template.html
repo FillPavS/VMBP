@@ -77,9 +77,18 @@
     <div class="line stats"><b>Проверка SHA-256</b><span id="count"></span></div>
     <div id="components"></div>
     <p id="feedback" aria-live="polite"></p>
+    <div class="compatibility">
+      <strong>Сверьте все три значения на ММС</strong>
+      <dl id="target">
+        <div><dt>MCU</dt><dd id="targetMCU"></dd></div>
+        <div><dt>SW</dt><dd id="targetSW"></dd></div>
+        <div><dt>HW VERSION</dt><dd id="targetHW"></dd></div>
+      </dl>
+      <p id="compatibility"></p>
+    </div>
     <label class="option caution" id="risk" hidden><input id="agree" type="checkbox"><span>Понимаю, что при 0,75% экран может погаснуть. <span id="warning"></span></span></label>
     <label class="option disclaimer"><input id="consent" type="checkbox" required autocomplete="off"><span>Я понимаю, что устанавливаю прошивку на свой страх и риск. Автор не несёт ответственности за возможный ущерб.</span></label>
-    <button id="build" class="primary" disabled>Собрать ZIP</button>
+    <button id="build" class="primary" aria-describedby="target compatibility" disabled>Собрать ZIP</button>
     <div id="downloads"></div>
     <p id="status" role="status"></p>
   </section>
@@ -94,7 +103,7 @@
     <li>Нажмите «i» и сверьте версии. Коснитесь четырёх углов окна версий по часовой стрелке, начиная с левого верхнего. Откройте SOFTWARE → SW UPGRADE → UPGRADE.</li>
     <li>Оставьте только <b>Update Radio</b>. Если другие пункты невозможно снять или есть сомнения, остановитесь до подтверждения.</li>
     <li>При записи не выключайте зажигание или ACC, не запускайте двигатель, не нажимайте RESET и не вынимайте карту. Дождитесь Update Completed! и штатной загрузки. При ошибке сохраните питание и сфотографируйте экран.</li>
-    <li>Для возврата к заводской версии используйте сохранённый <code>vmbp_stock.zip</code> или соберите его в профиле «Стоковые значения». Повторите установку тем же способом, только если обновлятор исправен, экран читаем и нет незавершённых заданий. Не нажимайте кнопки вслепую.</li>
+    <li>Для возврата к заводской Radio 41.20 используйте сохранённый <code id="stockName"></code> или соберите его в профиле «Стоковые значения». Этот архив не содержит резервной копии вашей ММС. Повторите установку тем же способом, только если обновлятор исправен, экран читаем и нет незавершённых заданий. Не нажимайте кнопки вслепую.</li>
   </ol>
   <h3>Видеоинструкции автора</h3>
   <ol class="videos">

@@ -108,10 +108,13 @@ def verify(d, parts, emulate):
                 data=z.read(NOTE)
                 require(data.startswith(b'\xef\xbb\xbf'),key+' UTF-8')
                 note=data.decode('utf-8-sig')
+                require(note.splitlines()[1:5]==['MCU TR8005-4120','SW 27.0.0.4120','HW VERSION HW005',
+                                                 'Основа сборки — Radio 41.20.'],key+' target header')
                 require('\n' not in note.replace('\r\n',''),key+' line endings')
                 digest=hashlib.sha256(raw).hexdigest()
                 for line in (key.removesuffix('_custom').removesuffix('_nonzero'),digest,'VMBP-'+digest[:8].upper(),
-                             'MCU TR8005-4120','SW 27.0.0.4120','HW VERSION HW005',
+                             'Штатный загрузчик может принять несовместимую прошивку.',
+                             'vmbp_stock_MCU-TR8005-4120_SW-27.0.0.4120_HW005.zip',
                              'ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
                              'на свой страх и риск','Автор не несёт ответственности за возможный ущерб.',
                              'SDHC объёмом 4–32 ГБ, отформатированной в FAT32.',

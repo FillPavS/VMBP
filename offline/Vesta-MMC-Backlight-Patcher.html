@@ -116,11 +116,22 @@ button:hover,#downloads a:hover,button[aria-pressed=true],#zone.over{border-colo
 #components>div{font-size:13px;color:var(--muted);padding:6px 0;border-top:1px solid var(--line)}
 #components code{font-size:13px;color:var(--ink)}
 #feedback,#status{font-size:14px;overflow-wrap:anywhere}
+.compatibility{margin-top:14px;border-left:3px solid var(--warn);padding-left:12px;font-size:14px}
+.compatibility strong{display:block;color:var(--warn);font-weight:600}
+#target{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;margin:8px 0}
+#target dt{font-size:12px;color:var(--muted)}
+#target dd{margin:0;font-weight:600;white-space:nowrap}
+@media(max-width:365px){
+  #target{display:grid;gap:3px;justify-content:stretch}
+  #target div{display:flex;justify-content:space-between;align-items:baseline}
+}
+#compatibility{font-size:14px;margin-top:6px;color:var(--ink)}
+.summary,#stockName{overflow-wrap:anywhere}
 #inspect{max-width:100%;margin-top:12px}
 #identity{white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
 .primary{font-weight:700;color:#072720;background:var(--a);border-color:var(--a);width:100%;margin-top:16px;padding:13px}
 .primary:not(:disabled):hover{background:#a0fadd}
-#downloads a{display:block;color:var(--a);text-decoration:none;font-size:14px;margin-top:10px}
+#downloads a{display:block;color:var(--a);text-decoration:none;font-size:14px;margin-top:10px;text-wrap:balance}
 p:empty,.summary:empty{display:none}
 details{margin:10px 0;padding:16px 22px;border-radius:12px}
 summary{font-weight:600}
@@ -272,9 +283,18 @@ footer{text-align:center;padding:20px 0 34px;font-size:14px}
     <div class="line stats"><b>Проверка SHA-256</b><span id="count"></span></div>
     <div id="components"></div>
     <p id="feedback" aria-live="polite"></p>
+    <div class="compatibility">
+      <strong>Сверьте все три значения на ММС</strong>
+      <dl id="target">
+        <div><dt>MCU</dt><dd id="targetMCU"></dd></div>
+        <div><dt>SW</dt><dd id="targetSW"></dd></div>
+        <div><dt>HW VERSION</dt><dd id="targetHW"></dd></div>
+      </dl>
+      <p id="compatibility"></p>
+    </div>
     <label class="option caution" id="risk" hidden><input id="agree" type="checkbox"><span>Понимаю, что при 0,75% экран может погаснуть. <span id="warning"></span></span></label>
     <label class="option disclaimer"><input id="consent" type="checkbox" required autocomplete="off"><span>Я понимаю, что устанавливаю прошивку на свой страх и риск. Автор не несёт ответственности за возможный ущерб.</span></label>
-    <button id="build" class="primary" disabled>Собрать ZIP</button>
+    <button id="build" class="primary" aria-describedby="target compatibility" disabled>Собрать ZIP</button>
     <div id="downloads"></div>
     <p id="status" role="status"></p>
   </section>
@@ -289,7 +309,7 @@ footer{text-align:center;padding:20px 0 34px;font-size:14px}
     <li>Нажмите «i» и сверьте версии. Коснитесь четырёх углов окна версий по часовой стрелке, начиная с левого верхнего. Откройте SOFTWARE → SW UPGRADE → UPGRADE.</li>
     <li>Оставьте только <b>Update Radio</b>. Если другие пункты невозможно снять или есть сомнения, остановитесь до подтверждения.</li>
     <li>При записи не выключайте зажигание или ACC, не запускайте двигатель, не нажимайте RESET и не вынимайте карту. Дождитесь Update Completed! и штатной загрузки. При ошибке сохраните питание и сфотографируйте экран.</li>
-    <li>Для возврата к заводской версии используйте сохранённый <code>vmbp_stock.zip</code> или соберите его в профиле «Стоковые значения». Повторите установку тем же способом, только если обновлятор исправен, экран читаем и нет незавершённых заданий. Не нажимайте кнопки вслепую.</li>
+    <li>Для возврата к заводской Radio 41.20 используйте сохранённый <code id="stockName"></code> или соберите его в профиле «Стоковые значения». Этот архив не содержит резервной копии вашей ММС. Повторите установку тем же способом, только если обновлятор исправен, экран читаем и нет незавершённых заданий. Не нажимайте кнопки вслепую.</li>
   </ol>
   <h3>Видеоинструкции автора</h3>
   <ol class="videos">
@@ -1307,6 +1327,13 @@ async function verifyParts(parts) {
   }
   parseImage(parts[RADIO]);
 }
+// The supported combination is fixed. It cannot be inferred from uploaded files.
+const TARGET={mcu:'TR8005-4120',sw:'27.0.0.4120',hw:'HW005',radio:'41.20'};
+const targetLabels=['MCU '+TARGET.mcu,'SW '+TARGET.sw,'HW VERSION '+TARGET.hw];
+const compatibilityWarning='Успешная проверка пяти файлов подтверждает их соответствие исходной прошивке. Совместимость с вашей магнитолой автоматически не проверяется. Штатный загрузчик может принять несовместимую прошивку.';
+const kitName=(profile,suffix='')=>profile+'_MCU-'+TARGET.mcu+'_SW-'+TARGET.sw+'_'+TARGET.hw+suffix+'.zip';
+const stockName=kitName('vmbp_stock');
+
 // The short reference identifies a file, not its author or installer.
 const kitCode=digest=>'VMBP-'+digest.slice(0,8).toUpperCase();
 const percent=n=>String(n).replace('.',',')+'%';
@@ -1314,10 +1341,14 @@ function kitNote(id,v,digest){
   const {standard,low,reset}=describe(id,v,true);
   const [name,copyright,authors,url,usage]=PROJECT.credit;
   const lines=[
+    'Только для штатной ММС Lada Vesta',
+    ...targetLabels,
+    'Основа сборки — Radio '+TARGET.radio+'.',
+    'Сверьте все три значения на магнитоле. При любом несовпадении не устанавливайте прошивку.',
+    compatibilityWarning,'',
     'Комплект создан с помощью '+name,
     copyright+' · '+authors,usage,'',
     'Код сборки    '+kitCode(digest),
-    'ММС           Lada Vesta',
     'Шаблон        '+id,
     'Шкала         '+(standard?'стандартная для шаблона':'пользовательская'),'',
     'Яркость подсветки по ступеням, % ШИМ',
@@ -1331,8 +1362,8 @@ function kitNote(id,v,digest){
     reset>0?'Перезапуск одной программы может не вызвать возврат.'
       :'Автовозврата нет. Сначала проверьте свою ММС с vmbp_belowone_mmc_test.');
   lines.push('','Перед установкой',
-    'Поддерживается только штатная ММС Lada Vesta с MCU TR8005-4120, SW 27.0.0.4120 и HW VERSION HW005.',
-    'Сверьте версии ММС и заранее сохраните заводской комплект для возврата.',
+    'Заранее сохраните заводской комплект '+stockName+' для возврата к Radio '+TARGET.radio+'.',
+    'Он не содержит резервной копии прошивки вашей магнитолы.',
     'ВНИМАНИЕ! ПОСЛЕ УСТАНОВКИ ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
     '',
     'Все действия вы выполняете на свой страх и риск. Автор не несёт ответственности за возможный ущерб.',
@@ -1438,6 +1469,11 @@ const presetScale=name=>name==='stock'?STOCK_SCALE:defaults(name);
 const values=()=>view!=='custom'?presetScale(view):inputs.map(input=>Number(input.value.trim().replace(',','.')));
 const complete=()=>ENTRIES.every(([name])=>!!parts[name]);
 const online=['http:','https:'].includes(location.protocol);
+$('targetMCU').textContent=TARGET.mcu;
+$('targetSW').textContent=TARGET.sw;
+$('targetHW').textContent=TARGET.hw;
+$('compatibility').textContent=compatibilityWarning;
+$('stockName').textContent=stockName;
 $('offline').hidden=!online;
 $('local').hidden=online;
 $('coffee').onclick=()=>$('support').showModal();
@@ -1524,7 +1560,7 @@ function update(){
   draw(v);
   try {
     if(view==='stock'){
-      $('summary').textContent='Только vmbp_stock.zip · Пять заводских файлов без изменений';
+      $('summary').textContent='Только '+stockName+' · Пять заводских файлов без изменений';
     }else{
       if(custom)check(inputs.every(el=>/^\d{1,3}([.,]\d{1,3})?$/.test(el.value.trim())),'Заполните все поля числовыми значениями.');
       const {reset}=describe(id,v,custom);
@@ -1646,7 +1682,7 @@ async function loadFiles(source){
     for(const n of result.bad)if(!parts[n])rejected.add(n);
     if(complete()){
       await verifyParts(parts);
-      $('feedback').textContent='Все пять компонентов прошли проверку.';
+      $('feedback').textContent='Все пять файлов совпадают с заводским комплектом Radio '+TARGET.radio+'.';
     }else{
       $('feedback').textContent=[...result.notes, 'Добавьте недостающие файлы из комплекта 4120.'].join(' ');
     }
@@ -1690,7 +1726,7 @@ $('build').onclick=async()=>{
     await verifyParts(base);
     if(ticket!==serial)return;
     if(selected==='stock'){
-      download('vmbp_stock.zip',pack(base));
+      download(stockName,pack(base));
       $('status').textContent='Заводской Radio · SHA-256 файла RdDnl.upg · '+STOCK;
       return;
     }
@@ -1699,8 +1735,8 @@ $('build').onclick=async()=>{
     if(ticket!==serial)return;
     const suffix=describe(selected,v,allowUnordered).standard?'':'_custom_'+digest.slice(0,8);
     const kit=pack({...base,[RADIO]:radio},kitNote(selected,v,digest)),stock=pack(base);
-    download(selected+suffix+'.zip',kit);
-    download('vmbp_stock.zip',stock);
+    download(kitName(selected,suffix),kit);
+    download(stockName,stock);
     $('status').textContent=kitCode(digest)+' · SHA-256 файла RdDnl.upg · '+digest;
   }catch(e){if(ticket===serial)$('status').textContent=e.message}
   finally{if(ticket===serial)$('build').disabled=false}

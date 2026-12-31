@@ -109,11 +109,22 @@ button:hover,#downloads a:hover,button[aria-pressed=true],#zone.over{border-colo
 #components>div{font-size:13px;color:var(--muted);padding:6px 0;border-top:1px solid var(--line)}
 #components code{font-size:13px;color:var(--ink)}
 #feedback,#status{font-size:14px;overflow-wrap:anywhere}
+.compatibility{margin-top:14px;border-left:3px solid var(--warn);padding-left:12px;font-size:14px}
+.compatibility strong{display:block;color:var(--warn);font-weight:600}
+#target{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;margin:8px 0}
+#target dt{font-size:12px;color:var(--muted)}
+#target dd{margin:0;font-weight:600;white-space:nowrap}
+@media(max-width:365px){
+  #target{display:grid;gap:3px;justify-content:stretch}
+  #target div{display:flex;justify-content:space-between;align-items:baseline}
+}
+#compatibility{font-size:14px;margin-top:6px;color:var(--ink)}
+.summary,#stockName{overflow-wrap:anywhere}
 #inspect{max-width:100%;margin-top:12px}
 #identity{white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
 .primary{font-weight:700;color:#072720;background:var(--a);border-color:var(--a);width:100%;margin-top:16px;padding:13px}
 .primary:not(:disabled):hover{background:#a0fadd}
-#downloads a{display:block;color:var(--a);text-decoration:none;font-size:14px;margin-top:10px}
+#downloads a{display:block;color:var(--a);text-decoration:none;font-size:14px;margin-top:10px;text-wrap:balance}
 p:empty,.summary:empty{display:none}
 details{margin:10px 0;padding:16px 22px;border-radius:12px}
 summary{font-weight:600}
