@@ -98,7 +98,7 @@ function update(){
   draw(v);
   try {
     if(view==='stock'){
-      $('summary').textContent='Только '+stockName+' · Пять заводских файлов без изменений';
+      $('summary').textContent=stockName+' · Пять заводских файлов без изменений и readme.txt';
     }else{
       if(custom)check(inputs.every(el=>/^\d{1,3}([.,]\d{1,3})?$/.test(el.value.trim())),'Заполните все поля числовыми значениями.');
       const {reset}=describe(id,v,custom);
@@ -264,7 +264,7 @@ $('build').onclick=async()=>{
     await verifyParts(base);
     if(ticket!==serial)return;
     if(selected==='stock'){
-      download(stockName,pack(base));
+      download(stockName,stockKit(base));
       $('status').textContent='Заводской Radio · SHA-256 файла RdDnl.upg · '+STOCK;
       return;
     }
@@ -272,7 +272,7 @@ $('build').onclick=async()=>{
     const digest=await hash(radio);
     if(ticket!==serial)return;
     const suffix=describe(selected,v,allowUnordered).standard?'':'_custom_'+digest.slice(0,8);
-    const kit=pack({...base,[RADIO]:radio},kitNote(selected,v,digest)),stock=pack(base);
+    const kit=pack({...base,[RADIO]:radio},kitNote(selected,v,digest)),stock=stockKit(base);
     download(kitName(selected,suffix),kit);
     download(stockName,stock);
     $('status').textContent=kitCode(digest)+' · SHA-256 файла RdDnl.upg · '+digest;

@@ -25,9 +25,8 @@ assert.doesNotMatch(html,/<iframe\b/i);
 assert.match(html,/frame-src https:\/\/www\.youtube-nocookie\.com;/);
 assert.match(html,/HW005/);
 assert.match(html,/id="feedback"[\s\S]*id="target"[\s\S]*id="compatibility"[\s\S]*id="consent"[\s\S]*id="build"/);
-const targetTag='_MCU-TR8005-4120_SW-27.0.0.4120_HW005';
-const stockName='vmbp_stock'+targetTag+'.zip';
-const targetLabels=['MCU TR8005-4120','SW 27.0.0.4120','HW VERSION HW005'];
+const stems=['vmbp_4120_stable','vmbp_4120_belowone_mmc_test','vmbp_4120_belowone'];
+const stockName='vmbp_4120_stock.zip';
 const warning='Успешная проверка пяти файлов подтверждает их соответствие исходной прошивке. Совместимость с вашей магнитолой автоматически не проверяется. Штатный загрузчик может принять несовместимую прошивку.';
 assert.match(html,/id="templates"[\s\S]*id="graph"[\s\S]*id="editor"[\s\S]*id="additional"/);
 const about=html.match(/<details class="about">([\s\S]*?)<\/details>/)[1];
@@ -204,7 +203,8 @@ assert.match(els.problem.textContent,/только на ступень 0/);
 els.reset.onclick();
 cards[0].onclick();
 const note=new TextDecoder().decode(run("kitNote('vmbp_stable',defaults('vmbp_stable'),PROFILES.vmbp_stable.sha)"));
-assert.deepEqual(note.split('\r\n').slice(1,4),targetLabels);
+assert(note.includes('TR8005-4120 | 27.0.0.4120 | HW005'));
+assert.deepEqual([...run('Object.keys(PROFILES).map(id=>kitName(id))')],stems.map(stem=>stem+'.zip'));
 assert(note.includes(warning) && note.includes(stockName));
 const installation=html.match(/<details class="installation" open>([\s\S]*?)<\/details>/)[1];
 const plainText=s=>s.replace(/<[^>]*>/g,'');
@@ -243,7 +243,8 @@ async function inspect(data){
   return els.identity.textContent;
 }
 assert.match(await inspect(original[api.RADIO]),/Заводской/);
-const stockBytes=Buffer.from(await api.pack(original).arrayBuffer());
+const stockBytes=Buffer.from(await run('stockKit(parts)').arrayBuffer());
+assert(stockBytes.includes(Buffer.from('readme.txt')) && stockBytes.includes(Buffer.from(warning)));
 const out=process.argv[3];
 const save=(name,b)=>{if(out)writeFileSync(join(out,name+'.zip'),b,{flag:'wx'})};
 for(const [i,card] of els.templates.children.entries()){
@@ -253,7 +254,7 @@ for(const [i,card] of els.templates.children.entries()){
   await els.build.onclick();
   const links=els.downloads.children;
   assert.equal(links.length,2,els.status.textContent);
-  assert.equal(links[0].download,ids[i]+targetTag+'.zip');
+  assert.equal(links[0].download,stems[i]+'.zip');
   assert.equal(links[1].download,stockName);
   const bytes=await buffer(links[0]);
   zipHashes.push(hash(bytes));
@@ -282,7 +283,7 @@ for(const [i,card] of els.templates.children.entries()){
   assert.match(els.downloads.children[0].download,/_custom_/);
   save(ids[i]+'_custom',await buffer(els.downloads.children[0]));
   const custom=await api.patch(original[api.RADIO],ids[i],v);
-  assert.equal(els.downloads.children[0].download,ids[i]+targetTag+'_custom_'+hash(custom).slice(0,8)+'.zip');
+  assert.equal(els.downloads.children[0].download,stems[i]+'_custom_'+hash(custom).slice(0,8)+'.zip');
   assert.equal(els.downloads.children[1].download,stockName);
   const report=await api.identifyRadio(custom);
   assert.equal(report.id,ids[i]);
@@ -323,7 +324,7 @@ assert(!els.build.disabled);
 await els.build.onclick();
 assert.equal(els.downloads.children.length,2,els.status.textContent);
 const lowFile=await api.patch(original[api.RADIO],ids[2],nonzero,true);
-assert.equal(els.downloads.children[0].download,ids[2]+targetTag+'_custom_'+hash(lowFile).slice(0,8)+'.zip');
+assert.equal(els.downloads.children[0].download,stems[2]+'_custom_'+hash(lowFile).slice(0,8)+'.zip');
 assert.equal(els.downloads.children[1].download,stockName);
 assert.deepEqual([...(await api.identifyRadio(lowFile)).values],nonzero);
 const nonzeroZip=await buffer(els.downloads.children[0]);

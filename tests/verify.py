@@ -99,38 +99,43 @@ def verify(d, parts, emulate):
     stock = decode(parts[RADIO])
     for key in kit_names:
         with ZipFile(d/(key+'.zip')) as z:
-            expected_names=NAMES if key=='vmbp_stock' else NAMES+[NOTE]
+            expected_names=NAMES+[NOTE]
             require(z.namelist()==expected_names and z.testzip() is None, key+' ZIP/CRC')
             for n in NAMES[1:]:
                 require(z.read(n)==parts[n],key+' '+n)
             raw = z.read(RADIO)
-            if key!='vmbp_stock':
-                data=z.read(NOTE)
-                require(data.startswith(b'\xef\xbb\xbf'),key+' UTF-8')
-                note=data.decode('utf-8-sig')
-                require(note.splitlines()[1:5]==['MCU TR8005-4120','SW 27.0.0.4120','HW VERSION HW005',
-                                                 'Основа сборки — Radio 41.20.'],key+' target header')
-                require('\n' not in note.replace('\r\n',''),key+' line endings')
-                digest=hashlib.sha256(raw).hexdigest()
-                for line in (key.removesuffix('_custom').removesuffix('_nonzero'),digest,'VMBP-'+digest[:8].upper(),
-                             'Штатный загрузчик может принять несовместимую прошивку.',
-                             'vmbp_stock_MCU-TR8005-4120_SW-27.0.0.4120_HW005.zip',
-                             'ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
-                             'на свой страх и риск','Автор не несёт ответственности за возможный ущерб.',
-                             'SDHC объёмом 4–32 ГБ, отформатированной в FAT32.',
-                             'readme.txt с параметрами сборки.', 'при распространении сборки желательно его сохранить.',
-                             'В сервисном меню выберите только Update Radio. Не прерывайте запись.',
-                             'Номер MCU останется прежним. Код сборки можно сверить в патчере по RdDnl.upg.',
-                             'Vesta MMC Backlight Patcher','https://pay.cloudtips.ru/p/'):
-                    require(line in note,key+' missing '+line)
+            data=z.read(NOTE)
+            require(data.startswith(b'\xef\xbb\xbf'),key+' UTF-8')
+            note=data.decode('utf-8-sig')
+            require(note.splitlines()[2:6]==['MCU         | SW          | HW VERSION',
+                                             '------------|-------------|-----------',
+                                             'TR8005-4120 | 27.0.0.4120 | HW005',
+                                             'Основа сборки — Radio 41.20.'],key+' target header')
+            require('\n' not in note.replace('\r\n',''),key+' line endings')
+            digest=hashlib.sha256(raw).hexdigest()
+            for line in (digest,'Штатный загрузчик может принять несовместимую прошивку.',
+                         'vmbp_4120_stock.zip',
+                         'ВСЕ НАСТРОЙКИ МАГНИТОЛЫ СБРОСЯТСЯ НА ЗНАЧЕНИЯ ПО УМОЛЧАНИЮ.',
+                         'на свой страх и риск','Автор не несёт ответственности за возможный ущерб.',
+                         'SDHC объёмом 4–32 ГБ, отформатированной в FAT32.',
+                         'readme.txt с таблицей совместимости', 'при распространении сборки желательно его сохранить.',
+                         'В сервисном меню выберите только Update Radio. Не прерывайте запись.',
+                         'Номер MCU останется прежним.', 'Vesta MMC Backlight Patcher','https://pay.cloudtips.ru/p/'):
+                require(line in note,key+' missing '+line)
+            if key=='vmbp_stock':
+                require('Все пять файлов обновления сохранены без изменений.' in note and
+                        'Код сборки' not in note and 'Автоматический выбор MCU' not in note,key+' factory note')
+            else:
+                require(key.removesuffix('_custom').removesuffix('_nonzero') in note and
+                        'VMBP-'+digest[:8].upper() in note,key+' build identity')
         image = decode(raw)
         require(image[:0x8000]==stock[:0x8000],key+' boot')
         require(image[0x4ce12:0x4ce22]==stock[0x4ce12:0x4ce22],key+' version')
+        scale=[str(i)+'%' for i in image[0x41cc0:0x41ccb]]
+        if 'belowone' in key: scale[2 if key==nonzero else 0]='0,75%'
+        for i,value in enumerate(scale):
+            require(f'  {i:2}    {value}' in note.splitlines(),key+' note scale')
         if key!='vmbp_stock':
-            scale=[str(i)+'%' for i in image[0x41cc0:0x41ccb]]
-            if 'belowone' in key: scale[2 if key==nonzero else 0]='0,75%'
-            for i,value in enumerate(scale):
-                require(f'  {i:2}    {value}' in note.splitlines(),key+' note scale')
             require(f'{scale[8]} и {scale[2]}' in note,key+' note auto')
             if 'mmc_test' in key:
                 require(f'на {image[0x1585a]} (23%)' in note,key+' note recovery')
